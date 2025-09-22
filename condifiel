@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>— Dinda Nismara</title>
+  <style>
+    :root{
+      --bg:#0b0f12;
+      --panel:#071019;
+      --accent:#2ee6a7;
+      --muted:#6b7885;
+      --glass: rgba(255,255,255,0.03);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", "Courier New", monospace;
+    }
+    html,body{height:100%; margin:0; font-family:var(--mono); background: radial-gradient(ellipse at 20% 10%, rgba(46,230,167,0.03), transparent 5%), linear-gradient(180deg,#071217 0%, #05060a 100%); color:var(--accent);}
+    .wrap{
+      min-height:100%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:28px;
+      box-sizing:border-box;
+    }
+    .terminal{
+      width:960px;
+      max-width:96%;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:12px;
+      box-shadow: 0 10px 40px rgba(2,6,10,0.6);
+      overflow:hidden;
+      border:1px solid rgba(255,255,255,0.03);
+    }
+    .topbar{
+      display:flex;
+      gap:10px;
+      padding:12px 16px;
+      align-items:center;
+      background: linear-gradient(90deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));
+      border-bottom:1px solid rgba(255,255,255,0.02);
+    }
+    .dots{display:flex; gap:8px}
+    .dot{width:12px;height:12px;border-radius:50%}
+    .dot.red{background:#ff5f56}
+    .dot.yellow{background:#ffbd2e}
+    .dot.green{background:#27c93f}
+    .title{margin-left:auto; color:var(--muted); font-size:13px}
+    .screen{
+      padding:22px;
+      display:grid;
+      grid-template-columns: 1fr 320px;
+      gap:18px;
+    }
+    .main{
+      background:linear-gradient(180deg, rgba(0,0,0,0.14), rgba(0,0,0,0.06));
+      padding:16px;
+      border-radius:8px;
+      min-height:380px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.02);
+      position:relative;
+      overflow:hidden;
+    }
+    .fake-line{
+      color: rgba(46,230,167,0.75);
+      font-size:14px;
+      line-height:20px;
+      white-space:pre-wrap;
+      word-break:break-word;
+      letter-spacing:0.4px;
+    }
+    .cursor{
+      display:inline-block;
+      width:10px;
+      height:18px;
+      background:var(--accent);
+      margin-left:6px;
+      vertical-align:bottom;
+      animation: blink 800ms steps(1) infinite;
+    }
+    @keyframes blink{50%{opacity:0}}
+    .side{
+      background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));
+      padding:12px;
+      border-radius:8px;
+      min-height:380px;
+      color:var(--muted);
+      font-size:13px;
+    }
+    .matrix{
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      mix-blend-mode:overlay;
+      opacity:0.12;
+    }
+    /* matrix columns */
+    .col{
+      position:absolute;
+      bottom:0;
+      width:4px;
+      left:0;
+      transform:translateY(100%);
+      animation: fall linear infinite;
+      filter: blur(0.2px);
+    }
+    @keyframes fall{
+      0%{transform:translateY(-120%)}
+      100%{transform:translateY(120%)}
+    }
+    .status{
+      margin-top:6px;
+      font-size:12px;
+    }
+    .btn{
+      display:inline-block;
+      padding:8px 12px;
+      background:var(--glass);
+      border-radius:8px;
+      border:1px solid rgba(255,255,255,0.02);
+      color:var(--accent);
+      cursor:pointer;
+      font-family:var(--mono);
+      font-size:13px;
+      text-decoration:none;
+    }
+    .small{font-size:12px;color:var(--muted)}
+    .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    footer{color:var(--muted); text-align:center; margin-top:14px; font-size:12px}
+    /* responsive */
+    @media (max-width:880px){
+      .screen{grid-template-columns:1fr}
+      .side{order:2}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="terminal" role="main" aria-label="fake hack terminal">
+      <div class="topbar">
+        <div class="dots">
+          <div class="dot red"></div>
+          <div class="dot yellow"></div>
+          <div class="dot green"></div>
+        </div>
+        <div class="title">terminal — localhost</div>
+      </div>
+
+      <div class="screen">
+        <div class="main" id="main">
+          <canvas class="matrix" id="matrix"></canvas>
+
+          <div id="output" class="fake-line" aria-live="polite"></div>
+        </div>
+
+        <div class="side">
+          <div><strong>Session</strong></div>
+          <div class="status small" id="sessionInfo">Initializing...</div>
+
+          <div class="meta">
+            <button class="btn" id="startBtn">Mulai</button>
+            <button class="btn" id="stopBtn">Hentikan</button>
+            <button class="btn" id="copyBtn">Salin hasil</button>
+          </div>
+
+          <div style="margin-top:12px">
+            <div class="small"><strong>Nama yang dimasukkan:</strong></div>
+            <div id="nameDisplay" style="margin-top:8px; font-weight:700">Dinda Nismara</div>
+          </div>
+
+          <div style="margin-top:14px">
+            <div class="small"><strong>Penjelasan</strong></div>
+            <div class="small" style="margin-top:8px">
+              Ini hanya efek visual — bukan hacking. Gunakan untuk hiburan, thumbnail, atau demo.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer>By ChatGPT — efeks faux-hack untuk Dinda Nismara</footer>
+    </div>
+  </div>
+
+  <script>
+    // === KONFIGURASI: ganti nama di sini ===
+    const targetName = "Dinda Nismara";
+    // === END KONFIG ===
+
+    // References
+    const out = document.getElementById('output');
+    const sessionInfo = document.getElementById('sessionInfo');
+    const nameDisplay = document.getElementById('nameDisplay');
+    nameDisplay.textContent = targetName;
+
+    // Fake "hack" script lines to show
+    const lines = [
+      "booting up secure shell...",
+      "detecting network interfaces...",
+      "spoofing mac address...",
+      "establishing tunnel -> [█████-----] 57%",
+      "bypassing soft-firewall (visual-only)...",
+      "querying user database...",
+      `found user profile: "${targetName}"`,
+      "retrieving public assets...",
+      "analyzing metadata...",
+      "assembling report...",
+      "encryption: AES-256 (simulated)",
+      "uploading snapshot to /tmp/harvest/…",
+      "process completed.",
+      "access granted. welcome."
+    ];
+
+    // Typing effect
+    function typeLine(text, speed=18){
+      return new Promise(resolve=>{
+        let i=0;
+        const span = document.createElement('span');
+        span.className='line';
+        out.appendChild(span);
+        const cursor = document.createElement('span');
+        cursor.className='cursor';
+        span.appendChild(document.createTextNode('')); // placeholder
+        out.appendChild(document.createElement('br'));
+        function step(){
+          if(i < text.length){
+            span.textContent += text[i++];
+            span.appendChild(cursor);
+            out.scrollTop = out.scrollHeight;
+            setTimeout(step, speed + Math.random()*30);
+          } else {
+            cursor.remove();
+            resolve();
+          }
+        }
+        step();
+      });
+    }
+
+    // Sequence runner
+    let running = false;
+    async function runSequence(){
+      if(running) return;
+      running = true;
+      sessionInfo.textContent = "Session: running";
+      out.innerHTML = ''; // clear
+      // random header
+      await typeLine(">>> INIT SEQUENCE - " + new Date().toLocaleString());
+      await delay(250);
+      for(let i=0;i<lines.length && running;i++){
+        // introduce small variations
+        let l = lines[i];
+        // replace name token if present
+        l = l.replace(/\{name\}/g, targetName);
+        await typeLine("> " + l, 10 + Math.floor(Math.random()*20));
+        await delay(150 + Math.floor(Math.random()*400));
+      }
+      if(running){
+        await delay(300);
+        await typeLine(">>> SESSION END — OK");
+        sessionInfo.textContent = "Session: completed";
+      } else {
+        sessionInfo.textContent = "Session: stopped";
+        await typeLine(">>> SESSION HALTED");
+      }
+      running = false;
+    }
+
+    function delay(ms){ return new Promise(res=>setTimeout(res,ms)); }
+
+    // Buttons
+    document.getElementById('startBtn').addEventListener('click', ()=>{ runSequence(); });
+    document.getElementById('stopBtn').addEventListener('click', ()=>{
+      running = false;
+      sessionInfo.textContent = "Session: stopping...";
+    });
+    document.getElementById('copyBtn').addEventListener('click', ()=>{
+      navigator.clipboard?.writeText(out.innerText).then(()=> {
+        alert('Teks disalin ke clipboard');
+      }).catch(()=> alert('Gagal menyalin — izinkan akses clipboard'));
+    });
+
+    // Auto-start a gentle loop of minor activity for show
+    setTimeout(()=>{ runSequence(); }, 700);
+
+    // === Matrix rain background (canvas) ===
+    const canvas = document.getElementById('matrix');
+    const ctx = canvas.getContext('2d');
+    function resizeCanvas(){
+      canvas.width = canvas.clientWidth || canvas.parentElement.clientWidth;
+      canvas.height = canvas.clientHeight || canvas.parentElement.clientHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    const letters = "01";
+    const fontSize = 12;
+    const columns = Math.floor(canvas.width / fontSize);
+    const drops = Array(columns).fill(1);
+
+    function drawMatrix(){
+      ctx.fillStyle = "rgba(0,0,0,0.06)";
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.fillStyle = "rgba(46,230,167,0.09)";
+      ctx.font = fontSize + "px monospace";
+      for(let i=0;i<drops.length;i++){
+        const text = letters.charAt(Math.floor(Math.random()*letters.length));
+        const x = i*fontSize;
+        const y = drops[i]*fontSize;
+        ctx.fillText(text, x, y);
+        if(y > canvas.height && Math.random() > 0.975) drops[i]=0;
+        drops[i]++;
+      }
+      requestAnimationFrame(drawMatrix);
+    }
+    drawMatrix();
+
+    // Accessibility: allow keyboard start/stop
+    window.addEventListener('keydown', (e)=>{
+      if(e.key === 'Enter') runSequence();
+      if(e.key === 'Escape'){ running=false; sessionInfo.textContent='Session: stopped'; }
+    });
+  </script>
+</body>
+</html>
